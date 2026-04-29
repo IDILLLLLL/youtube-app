@@ -253,6 +253,7 @@ class _VideoPageState extends State<VideoPage> {
           : const Center(
               child: CircularProgressIndicator(),
             ),
+            
     );
   }
 }
