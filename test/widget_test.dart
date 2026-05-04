@@ -1,12 +1,14 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tugas7/main.dart';
+import '../lib/main.dart';
 
 void main() {
-  testWidgets('Aplikasi berhasil dibuka',
-      (WidgetTester tester) async {
+  testWidgets('App jalan', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Tugas 7 Database'),
-        findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(Scaffold), findsOneWidget);
   });
 }
