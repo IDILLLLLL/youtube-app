@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'add.dart';
-import 'edit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
+
+import 'add.dart';
+import 'edit.dart';
 
 // BASE URL
 const String baseUrl = kIsWeb
@@ -35,23 +36,33 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+
   List data = [];
 
   Future getData() async {
-    final res = await http.get(Uri.parse(baseUrl + "get"));
+
+    final res = await http.get(
+      Uri.parse(baseUrl + "get"),
+    );
 
     if (res.statusCode == 200) {
+
       setState(() {
         data = jsonDecode(res.body);
       });
+
     }
   }
 
   Future deleteData(int id) async {
+
     await http.post(
       Uri.parse(baseUrl + "delete"),
-      body: {"id": id.toString()},
+      body: {
+        "id": id.toString(),
+      },
     );
+
     getData();
   }
 
@@ -63,157 +74,349 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Tugas 7 Database")),
+
+      appBar: AppBar(
+        title: const Text("Tugas"),
+      ),
 
       body: data.isEmpty
-          ? const Center(child: Text("Belum ada data"))
-          : ListView.builder(
-              itemCount: data.length,
-              itemBuilder: (_, i) {
-                var item = data[i];
+          ? const Center(
+              child: Text("Belum ada data"),
+            )
+          : Padding(
 
-                return GestureDetector(
-                  // TAP → PLAY VIDEO
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            VideoPage(url: item['video']),
-                      ),
-                    );
-                  },
+              padding: const EdgeInsets.all(10),
 
-                  // LONG PRESS → EDIT / DELETE
-                  onLongPress: () {
-                    showModalBottomSheet(
-                      context: context,
-                      builder: (_) {
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ListTile(
-                              title: const Text("Edit"),
-                              onTap: () {
-                                Navigator.pop(context);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        EditPage(data: item),
-                                  ),
-                                ).then((_) => getData());
-                              },
-                            ),
-                            ListTile(
-                              title: const Text("Hapus"),
-                              onTap: () {
-                                Navigator.pop(context);
-                                deleteData(item['id']);
-                              },
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                  },
+              child: GridView.builder(
 
-                  child: Card(
-                    margin: const EdgeInsets.all(10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Image.network(
-                          item['thumbnail'],
-                          width: double.infinity,
-                          height: 180,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.image, size: 100),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Text(
-                            item['title'],
-                            style: const TextStyle(fontSize: 16),
+                itemCount: data.length,
+
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  childAspectRatio: 0.9,
+
+                ),
+
+                itemBuilder: (_, i) {
+
+                  var item = data[i];
+
+                  return GestureDetector(
+
+                    // PLAY VIDEO
+                    onTap: () {
+
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => VideoPage(
+                            url: item['video'],
                           ),
                         ),
-                      ],
+                      );
+
+                    },
+
+                    // EDIT DELETE
+                    onLongPress: () {
+
+                      showModalBottomSheet(
+
+                        context: context,
+
+                        builder: (_) {
+
+                          return Column(
+
+                            mainAxisSize: MainAxisSize.min,
+
+                            children: [
+
+                              ListTile(
+
+                                title: const Text("Edit"),
+
+                                onTap: () {
+
+                                  Navigator.pop(context);
+
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          EditPage(data: item),
+                                    ),
+                                  ).then((_) => getData());
+
+                                },
+                              ),
+
+                              ListTile(
+
+                                title: const Text("Hapus"),
+
+                                onTap: () async {
+
+                                  Navigator.pop(context);
+
+                                  bool? confirm =
+                                      await showDialog(
+
+                                    context: context,
+
+                                    builder: (context) {
+
+                                      return AlertDialog(
+
+                                        title:
+                                            const Text("Konfirmasi"),
+
+                                        content: const Text(
+                                          "Yakin ingin menghapus data ini?",
+                                        ),
+
+                                        actions: [
+
+                                          TextButton(
+
+                                            onPressed: () {
+
+                                              Navigator.pop(
+                                                context,
+                                                false,
+                                              );
+
+                                            },
+
+                                            child:
+                                                const Text("No"),
+                                          ),
+
+                                          TextButton(
+
+                                            onPressed: () {
+
+                                              Navigator.pop(
+                                                context,
+                                                true,
+                                              );
+
+                                            },
+
+                                            child:
+                                                const Text("Yes"),
+                                          ),
+
+                                        ],
+                                      );
+                                    },
+                                  );
+
+                                  if (confirm == true) {
+
+                                    deleteData(
+                                      int.parse(
+                                        item['id'].toString(),
+                                      ),
+                                    );
+
+                                  }
+                                },
+                              ),
+
+                            ],
+                          );
+                        },
+                      );
+                    },
+
+                    child: Card(
+
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(15),
+                      ),
+
+                      child: Column(
+
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+
+                        children: [
+
+                          Expanded(
+
+                            child: ClipRRect(
+
+                              borderRadius:
+                                  const BorderRadius.vertical(
+                                top: Radius.circular(15),
+                              ),
+
+                              child: Image.network(
+
+                                item['thumbnail'],
+
+                                width: double.infinity,
+
+                                fit: BoxFit.cover,
+
+                                errorBuilder:
+                                    (_, __, ___) =>
+                                        const Icon(
+                                  Icons.image,
+                                  size: 80,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          Padding(
+
+                            padding:
+                                const EdgeInsets.all(10),
+
+                            child: Text(
+
+                              item['title'],
+
+                              maxLines: 1,
+
+                              overflow:
+                                  TextOverflow.ellipsis,
+
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight:
+                                    FontWeight.bold,
+                              ),
+                            ),
+                          ),
+
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
 
       floatingActionButton: FloatingActionButton(
+
         child: const Icon(Icons.add),
+
         onPressed: () {
+
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const AddPage()),
+            MaterialPageRoute(
+              builder: (_) => const AddPage(),
+            ),
           ).then((_) => getData());
+
         },
       ),
     );
   }
 }
 
-// ================= VIDEO PLAYER =================
+// ================= VIDEO PAGE =================
+
 class VideoPage extends StatefulWidget {
+
   final String url;
 
-  const VideoPage({super.key, required this.url});
+  const VideoPage({
+    super.key,
+    required this.url,
+  });
 
   @override
-  State<VideoPage> createState() => _VideoPageState();
+  State<VideoPage> createState() =>
+      _VideoPageState();
 }
 
-class _VideoPageState extends State<VideoPage> {
+class _VideoPageState
+    extends State<VideoPage> {
+
   late VideoPlayerController controller;
 
   @override
   void initState() {
+
     super.initState();
 
-    controller = VideoPlayerController.network(widget.url)
-      ..initialize().then((_) {
-        setState(() {});
-        controller.play();
-      });
+    controller =
+        VideoPlayerController.network(
+      widget.url,
+    )
+          ..initialize().then((_) {
+
+            setState(() {});
+
+            controller.play();
+
+          });
   }
 
   @override
   void dispose() {
+
     controller.dispose();
+
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Play Video")),
+
+      appBar: AppBar(
+        title: const Text("Play Video"),
+      ),
+
       body: Center(
+
         child: controller.value.isInitialized
+
             ? AspectRatio(
-                aspectRatio: controller.value.aspectRatio,
+
+                aspectRatio:
+                    controller.value.aspectRatio,
+
                 child: VideoPlayer(controller),
               )
+
             : const CircularProgressIndicator(),
       ),
 
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton:
+          FloatingActionButton(
+
         onPressed: () {
+
           setState(() {
+
             controller.value.isPlaying
                 ? controller.pause()
                 : controller.play();
+
           });
         },
+
         child: Icon(
+
           controller.value.isPlaying
               ? Icons.pause
               : Icons.play_arrow,
+
         ),
       ),
     );
